@@ -1,4 +1,5 @@
-# Rendezvous_hopital
+
+# Rendezvous_back
 
 ## Description
 Plateforme de gestion des rendez-vous hospitaliers développée avec Django.  
@@ -7,5 +8,4 @@ Elle permet aux patients de prendre des rendez-vous administratifs et aux agents
 ## Installation
 1. Clonez le dépôt :
    ```bash
-   git clone https://github.com/NickelYowan/Rendezvous_hopital.git
-
+   git clone https://github.com/NickelYowan/rendezvous_back.git
