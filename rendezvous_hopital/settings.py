@@ -3,12 +3,16 @@ Django settings for rendezvous_hopital project.
 """
 
 from pathlib import Path
+import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure-kubl(f95iu90=-e@n0)3&vfonnz&u)*21=(#$#^%%07a4+&7ob'
+# ⚠️ En production, mets ce secret dans une variable d’environnement
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-kubl(f95iu90=-e@n0)3&vfonnz&u)*21=(#$#^%%07a4+&7ob')
+
 DEBUG = True
-ALLOWED_HOSTS = []
+
+ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 
 # Applications
 INSTALLED_APPS = [
@@ -32,6 +36,9 @@ INSTALLED_APPS = [
     'allauth.socialaccount.providers.google',
     'dj_rest_auth',
     'dj_rest_auth.registration',
+
+    # WebSocket - Désactivé pour runserver simple
+    # 'channels',
 
     # Ton app
     'rendezvous_hopital',
@@ -79,9 +86,12 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'rendezvous_db',
         'USER': 'postgres',
-        'PASSWORD': '101500NI',
+        'PASSWORD': os.getenv('POSTGRES_PASSWORD', '101500NI'),
         'HOST': 'localhost',
         'PORT': '5432',
+        'OPTIONS': {
+            'client_encoding': 'UTF8',
+        },
     }
 }
 
@@ -93,19 +103,25 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'fr-fr'
 TIME_ZONE = 'UTC'
 USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = 'static/'
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # REST Framework
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
-    )
+        'rest_framework.authentication.TokenAuthentication',   # ✅ pour dj-rest-auth
+        'rest_framework_simplejwt.authentication.JWTAuthentication',  # ✅ pour JWT
+    ),
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 15,
 }
 
 # Utilisateur personnalisé
@@ -116,15 +132,17 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'nickely828@gmail.com'
-EMAIL_HOST_PASSWORD = 'oikt hvbt gefy auwg'
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'noreply@hopital.ci')
+EMAIL_TIMEOUT = 30
 
 # Google OAuth2
 SOCIALACCOUNT_PROVIDERS = {
     'google': {
         'APP': {
-            'client_id': 'TON_CLIENT_ID',
-            'secret': 'TON_SECRET',
+            'client_id': os.getenv('GOOGLE_CLIENT_ID', 'TON_CLIENT_ID'),
+            'secret': os.getenv('GOOGLE_CLIENT_SECRET', 'TON_SECRET'),
             'key': ''
         }
     }
@@ -138,3 +156,25 @@ DJANGO_REST_AUTH = {
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
 ]
+
+# Authentification par email (nouvelle syntaxe allauth)
+ACCOUNT_LOGIN_METHODS = {"email"}  # connexion avec email uniquement
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]  # champs requis à l'inscription
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None  # pas de champ username dans CustomUser
+ACCOUNT_UNIQUE_EMAIL = True  # email doit être unique
+
+# ✅ Configuration des serializers dj-rest-auth
+REST_AUTH = {
+    'REGISTER_SERIALIZER': 'rendezvous_hopital.serializers.CustomRegisterSerializer',
+    'TOKEN_SERIALIZER': 'rendezvous_hopital.serializers.CustomTokenSerializer',
+    'USER_DETAILS_SERIALIZER': 'rendezvous_hopital.serializers.UserSerializer',
+}
+
+
+# 🚀 Configuration ASGI pour Channels (WebSocket) - DÉSACTIVÉ pour runserver
+# ASGI_APPLICATION = 'rendezvous_hopital.asgi.application'
+# CHANNEL_LAYERS = {
+#     'default': {
+#         'BACKEND': 'channels.layers.InMemoryChannelLayer'
+#     },
+# }
