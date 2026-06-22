@@ -4,15 +4,18 @@ Django settings for rendezvous_hopital project.
 
 from pathlib import Path
 import os
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+load_dotenv(BASE_DIR / '.env')
+
 # ⚠️ En production, mets ce secret dans une variable d’environnement
-SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-kubl(f95iu90=-e@n0)3&vfonnz&u)*21=(#$#^%%07a4+&7ob')
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
 
-DEBUG = True
+DEBUG = os.getenv('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
 # Applications
 INSTALLED_APPS = [
@@ -84,11 +87,11 @@ WSGI_APPLICATION = 'rendezvous_hopital.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'rendezvous_db',
-        'USER': 'postgres',
-        'PASSWORD': os.getenv('POSTGRES_PASSWORD', '101500NI'),
-        'HOST': 'localhost',
-        'PORT': '5432',
+        'NAME': os.getenv('DB_NAME', 'rendezvous_db'),
+        'USER': os.getenv('DB_USER', 'postgres'),
+        'PASSWORD': os.getenv('DB_PASSWORD'),
+        'HOST': os.getenv('DB_HOST', 'localhost'),
+        'PORT': os.getenv('DB_PORT', '5432'),
         'OPTIONS': {
             'client_encoding': 'UTF8',
         },
@@ -149,7 +152,7 @@ SOCIALACCOUNT_PROVIDERS = {
 }
 
 DJANGO_REST_AUTH = {
-    'PASSWORD_RESET_CONFIRM_URL': 'http://localhost:3000/reset-password?uid={uid}&token={token}'
+    'PASSWORD_RESET_CONFIRM_URL': os.getenv('FRONTEND_URL', 'http://localhost:3000') + '/reset-password?uid={uid}&token={token}'
 }
 
 # CORS configuration

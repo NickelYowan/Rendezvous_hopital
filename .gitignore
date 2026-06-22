@@ -1,0 +1,71 @@
+# ── Secrets (NE JAMAIS pousser) ──
+.env
+.env.local
+.env.production
+.env.staging
+
+# ── Python ──
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+
+# ── Django ──
+db.sqlite3
+*.log
+*.pot
+*.mo
+media/
+staticfiles/
+static_collected/
+
+# ── Environnements virtuels ──
+venv/
+.venv/
+env/
+ENV/
+
+# ── Scripts de debug/test (locaux uniquement) ──
+audit_final.py
+check_admin.py
+check_email_config.py
+check_users.py
+debug_email.py
+diagnose_postgres.py
+fix_encoding.py
+fix_patient_names.py
+fix_postgres.py
+fix_postgresql_final.py
+test_email.py
+test_email_simple.py
+test_message.py
+test_notifications.py
+test_rappel_debug.py
+test_rappels.py
+test_rappels_simple.py
+test_send_email.py
+test_websocket_notifications.py
+create_admin_direct.py
+create_data_simple.py
+create_sample_data.py
+setup_postgresql_production.py
+update_patient.py
+temp_settings.py
+
+# ── Fichiers Windows bat/ps1 locaux ──
+EXECUTER_EN_ADMIN.bat
+configurer_manuelle.bat
+creer_tache.bat
+run_rappels.bat
+setup_rappels_windows.bat
+configurer_task_scheduler.ps1
+
+# ── OS ──
+.DS_Store
+Thumbs.db
+
+# ── IDEs ──
+.vscode/
+.idea/
+*.swp
